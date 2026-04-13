@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="w3-border-bottom w3-padding-small">
+    {% if is_edit_mode %}EDIT STUDENT: {{ current_student.idno }}{% else %}ADD STUDENT{% endif %}
+</h2>
+
+<div class="w3-row-padding">
+    <!-- Left Panel: Form + Camera -->
+    <div class="w3-third w3-container">
+        <div class="w3-card-4 w3-padding">
+            <p class="w3-text-red w3-bold">CAMERA VIEWER</p>
+            <div id="my_camera" style="width:100%; height:225px; margin: 0 auto; border: 1px solid #ccc; background-color: #eee;"></div>
+            
+            <form method="POST" id="student_form" action="{{ url_for('add_student', idno=current_student.idno if is_edit_mode else None) }}">
+                <input type="hidden" name="image_data" id="image_data">
+                
+                <input type="text" name="idno" placeholder="IDNO" required class="w3-input w3-border w3-margin-top" 
+                       value="{{ current_student.idno if is_edit_mode else '' }}" {% if is_edit_mode %} readonly {% endif %}>
+                
+                <input type="text" name="lastname" placeholder="LASTNAME" required class="w3-input w3-border w3-margin-top" 
+                       value="{{ current_student.lastname if is_edit_mode else '' }}">
+                       
+                <input type="text" name="firstname" placeholder="FIRSTNAME" required class="w3-input w3-border w3-margin-top"
+                       value="{{ current_student.firstname if is_edit_mode else '' }}">
+                
+                <select name="course" required class="w3-select w3-border w3-margin-top">
+                    <option value="" disabled {% if not is_edit_mode %} selected {% endif %}>COURSE</option>
+                    {% for course in courses %}
+                    <option value="{{ course }}" {% if is_edit_mode and current_student.course == course %} selected {% endif %}>{{ course }}</option>
+                    {% endfor %}
+                </select>
+                
+                <select name="level" required class="w3-select w3-border w3-margin-top w3-margin-bottom">
+                    <option value="" disabled {% if not is_edit_mode %} selected {% endif %}>LEVEL</option>
+                    {% for level in levels %}
+                    <option value="{{ level }}" {% if is_edit_mode and current_student.level == level %} selected {% endif %}>{{ level }}</option>
+                    {% endfor %}
+                </select>
+                
+                <div class="w3-row w3-margin-top">
+                    <div class="w3-half w3-padding-small">
+                        <button type="button" onclick="take_snapshot()" class="w3-button w3-block w3-blue w3-round">SNAP</button>
+                    </div>
+                    <div class="w3-half w3-padding-small">
+                        <button type="submit" class="w3-button w3-block w3-blue w3-round">
+                            {% if is_edit_mode %}UPDATE{% else %}SAVE{% endif %}
+                        </button>
+                    </div>
+                </div>
+            </form>
+            {% if error %}
+            <p class="w3-text-red w3-small w3-center w3-margin-top">{{ error }}</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Right Panel: Bigger Preview -->
+    <div class="w3-twothird w3-container">
+        <div class="w3-card-4 w3-padding w3-center">
+            <h3 class="w3-center">Student Preview</h3>
+            
+            <div class="w3-center w3-margin-bottom">
+                <div id="results" style="width:200px; height:200px; margin: 0 auto; border: 1px solid #ccc; background-color: #eee;">
+                    {% if is_edit_mode and current_student.photo_filename %}
+                    <img src="{{ url_for('static', filename='images/' + current_student.photo_filename) }}" style="width:100%; height:100%; object-fit: cover;"/>
+                    {% else %}
+                    <img src="https://via.placeholder.com/200x200?text=USER" style="width:100%; height:100%; object-fit: cover;"/>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="w3-center w3-margin-bottom">
+                <img id="preview_qr" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data={{ current_student.idno if is_edit_mode else 'IDNO' }}" alt="QR Code">
+            </div>
+            
+            <table class="w3-table w3-striped w3-bordered w3-large w3-margin-top">
+    <tr>
+        <th style="width: 25%;">IDNO</th>
+        <td id="preview_idno">{{ current_student.idno if is_edit_mode else '--' }}</td>
+    </tr>
+    <tr>
+        <th style="width: 25%;">LASTNAME</th>
+        <td id="preview_lastname">{{ current_student.lastname if is_edit_mode else '--' }}</td>
+    </tr>
+    <tr>
+        <th style="width: 25%;">FIRSTNAME</th>
+        <td id="preview_firstname">{{ current_student.firstname if is_edit_mode else '--' }}</td>
+    </tr>
+    <tr>
+        <th style="width: 25%;">COURSE</th>
+        <td id="preview_course">{{ current_student.course if is_edit_mode else '--' }}</td>
+    </tr>
+    <tr>
+        <th style="width: 25%;">LEVEL</th>
+        <td id="preview_level">{{ current_student.level if is_edit_mode else '--' }}</td>
+    </tr>
+</table>
+
+        </div>
+    </div>
+</div>
+
+<!-- Webcam JS -->
+<script src="{{ url_for('static', filename='js/webcam.min.js') }}"></script>
+<script>
+Webcam.set({
+    width: 300,
+    height: 225,
+    image_format: 'jpeg',
+    jpeg_quality: 90
+});
+Webcam.attach('#my_camera');
+
+function take_snapshot() {
+    Webcam.snap(function(data_uri) {
+        // Update photo
+        document.getElementById('results').innerHTML = 
+            '<img src="'+data_uri+'" style="width:100%; height:100%; object-fit: cover;"/>';
+        document.getElementById('image_data').value = data_uri;
+
+        // Update preview info dynamically
+        document.getElementById('preview_idno').innerText = document.querySelector('input[name="idno"]').value || '--';
+        document.getElementById('preview_lastname').innerText = document.querySelector('input[name="lastname"]').value || '--';
+        document.getElementById('preview_firstname').innerText = document.querySelector('input[name="firstname"]').value || '--';
+        document.getElementById('preview_course').innerText = document.querySelector('select[name="course"]').value || '--';
+        document.getElementById('preview_level').innerText = document.querySelector('select[name="level"]').value || '--';
+
+        // Update QR code
+        const idno = document.querySelector('input[name="idno"]').value || 'IDNO';
+        document.getElementById('preview_qr').src = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=" + idno;
+    });
+}
+</script>
+{% endblock %}

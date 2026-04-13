@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="w3-border-bottom w3-padding-small">VIEW ATTENDANCE</h2>
+
+<form method="GET" class="w3-container w3-padding w3-light-gray w3-round" style="display: flex; align-items: center; margin-bottom: 20px;">
+    <label for="date_select" class="w3-margin-right">SELECT DATE:</label>
+    <input type="date" id="date_select" name="date" value="{{ selected_date }}" class="w3-input w3-border" style="width: 200px;">
+    <button type="submit" class="w3-button w3-blue w3-round w3-margin-left">GO</button>
+</form>
+
+<table class="w3-table-all w3-margin-top">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>IDNO</th>
+            <th>LASTNAME</th>
+            <th>FIRSTNAME</th>
+            <th>COURSE</th>
+            <th>LEVEL</th>
+            <th>TIME-IN</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for record in attendance %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ record.idno }}</td>
+            <td>{{ record.lastname }}</td>
+            <td>{{ record.firstname }}</td>
+            <td>{{ record.course }}</td>
+            <td>{{ record.level }}</td>
+            <td>{{ record.time_in }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="7" class="w3-center w3-text-grey">No attendance records for the selected date.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

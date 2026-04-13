@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="w3-border-bottom w3-padding-small">USER MANAGEMENT</h2>
+
+<div class="w3-row-padding">
+    <!-- Left Panel: Add/Edit System User -->
+    <div class="w3-quarter w3-container">
+        <div class="w3-card-4 w3-padding w3-light-gray">
+            <h4 class="w3-center" id="panel-title">Add System User</h4>
+            <form method="POST" action="{{ url_for('user_management') }}" id="user_form">
+                <input type="hidden" name="user_id" id="user_id" value="">
+                <input type="email" name="email" id="email" placeholder="Email" required class="w3-input w3-border w3-margin-top">
+                <input type="password" name="password" id="password" placeholder="Password" required class="w3-input w3-border w3-margin-top">
+                <button type="submit" class="w3-button w3-block w3-blue w3-round w3-margin-top" id="save-btn">SAVE</button>
+            </form>
+            {% if error %}
+            <p class="w3-text-red w3-small w3-center w3-margin-top">{{ error }}</p>
+            {% endif %}
+            {% if success %}
+            <p class="w3-text-green w3-small w3-center w3-margin-top">{{ success }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Right Panel: Users Table -->
+    <div class="w3-threequarter w3-container">
+        <table class="w3-table-all w3-striped w3-bordered">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>NAME</th>
+                    <th>EMAIL</th>
+                    <th>ACTION</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.id }}</td>
+                    <td>{{ user.name }}</td>
+                    <td>{{ user.email }}</td>
+                    <td>
+                        <span style="white-space: nowrap;">
+                            <!-- Edit Icon Button -->
+                            <button type="button" 
+                                    class="w3-button w3-small w3-blue w3-round" 
+                                    style="padding:6px; margin-right:3px;"
+                                    onclick='editUser({{ user|tojson }})'
+                                    title="Edit User">
+                                <img src="{{ url_for('static', filename='images/edit.png') }}" 
+                                     alt="Edit Icon" style="width:16px; height:16px;">
+                            </button>
+
+                            <!-- Delete Icon Button -->
+                            <form method="POST" action="{{ url_for('delete_user_route', user_id=user.id) }}" 
+                                  style="display: inline;" 
+                                  onsubmit="return confirm('Are you sure you want to delete user {{ user.name }} (ID: {{ user.id }})?');">
+                                <button type="submit" class="w3-button w3-small w3-red w3-round" style="padding:6px;">
+                                    <img src="{{ url_for('static', filename='images/delete.png') }}" 
+                                         alt="Delete Icon" style="width:16px; height:16px;">
+                                </button>
+                            </form>
+                        </span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="w3-center w3-text-grey">No users found. Add a new system user.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+function editUser(user) {
+    // Populate left panel form with selected user data
+    document.getElementById('panel-title').innerText = 'Edit System User';
+    document.getElementById('user_id').value = user.id;
+    document.getElementById('email').value = user.email;
+    document.getElementById('password').value = user.password;
+
+    // Change button text to "UPDATE"
+    document.getElementById('save-btn').innerText = 'UPDATE';
+}
+
+// Optional: Reset form after submit or cancel
+document.getElementById('user_form').addEventListener('submit', function() {
+    setTimeout(() => {
+        document.getElementById('panel-title').innerText = 'Add System User';
+        document.getElementById('user_id').value = '';
+        document.getElementById('email').value = '';
+        document.getElementById('password').value = '';
+        document.getElementById('save-btn').innerText = 'SAVE';
+    }, 100);
+});
+</script>
+{% endblock %}

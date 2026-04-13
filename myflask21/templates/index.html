@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="w3-container w3-center w3-padding-64">
+
+    <div id="qr_viewer" class="w3-card-4 w3-border" 
+         style="width: 300px; height: 300px; margin: 0 auto; line-height: 300px; text-align: center;">
+        QRCode Scanner
+    </div>
+
+    <div id="check_result" class="w3-margin-top w3-center">
+        <div id="student_display" class="w3-card-4 w3-white" 
+             style="width: 300px; margin: 20px auto; padding: 15px; display: none;">
+            <p class="w3-center">
+                <img id="student_photo" src="https://via.placeholder.com/100x100?text=USER" 
+                     alt="User Photo" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover;">
+            </p>
+            <div id="student_info"></div>
+        </div>
+        <p id="message" class="w3-large"></p>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/html5-qrcode.min.js') }}"></script>
+<script>
+const studentDisplay = document.getElementById('student_display');
+const studentPhoto = document.getElementById('student_photo');
+const studentInfo = document.getElementById('student_info');
+const message = document.getElementById('message');
+
+function handleQRSuccess(decodedText) {
+    fetch('/api/check_qr', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ qr_data: decodedText })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const student = data.student;
+            studentPhoto.src = data.photo_url;
+            studentInfo.innerHTML = `
+                <table class="w3-table w3-bordered w3-small w3-margin-top" style="text-align: left;">
+                    <tr><th>IDNO</th><td>${student.idno}</td></tr>
+                    <tr><th>LASTNAME</th><td>${student.lastname}</td></tr>
+                    <tr><th>FIRSTNAME</th><td>${student.firstname}</td></tr>
+                    <tr><th>COURSE</th><td>${student.course}</td></tr>
+                    <tr><th>LEVEL</th><td>${student.level}</td></tr>
+                </table>`;
+            studentDisplay.style.display = 'block';
+            message.className = 'w3-large w3-text-green';
+            message.innerText = data.message;
+
+            // Pause scanner for 5 seconds, then resume
+            html5QrcodeScanner.pause(true);
+            setTimeout(() => html5QrcodeScanner.resume(), 5000);
+        } else {
+            studentDisplay.style.display = 'none';
+            message.className = 'w3-large w3-text-red';
+            message.innerText = data.message;
+        }
+    });
+}
+
+function handleQRError(err) {
+    console.warn(`QR Error: ${err}`);
+}
+
+// Initialize camera QR scanner
+const html5QrcodeScanner = new Html5Qrcode("qr_viewer");
+Html5Qrcode.getCameras().then(devices => {
+    if (devices && devices.length) {
+        html5QrcodeScanner.start(
+            { facingMode: "environment" }, 
+            { fps: 10, qrbox: 250 },
+            handleQRSuccess,
+            handleQRError
+        ).catch(err => console.error(err));
+    } else {
+        console.error("No camera found");
+    }
+}).catch(err => console.error(err));
+</script>
+{% endblock %}

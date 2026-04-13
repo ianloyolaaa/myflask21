@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="w3-container" style="display: flex; justify-content: center; align-items: center; height: 80vh;">
+    <div class="w3-card-4 w3-white w3-padding-large" style="width: 350px;">
+        <h2 class="w3-center" style="color: #483d8b;">ADMIN LOGIN</h2>
+        <form method="POST">
+            <input type="email" name="email" placeholder="email" required class="w3-input w3-border w3-margin-top">
+            <input type="password" name="password" placeholder="********" required class="w3-input w3-border w3-margin-top">
+            <button type="submit" class="w3-button w3-block w3-margin-top btn-primary-dark">LOGIN</button>
+            {% if error %}
+            <p class="w3-text-red w3-center w3-margin-top">{{ error }}</p>
+            {% endif %}
+        </form>
+    </div>
+</div>
+{% endblock %}
